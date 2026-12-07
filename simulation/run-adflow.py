@@ -119,7 +119,7 @@ def read_adflow_log(func_dict, logFile : str = 'adflow.log', n: int = 10):
     func_dict['err_cmz'] = (np.max(flow_history[-n:, -2]) - np.min(flow_history[-n:, -2]))
     func_dict['n_step'] = flow_history[-1, 0]
     func_dict['min_ResRho'] = np.min(flow_history[-n:, 3])
-    func_dict['min_totalRes'] = np.min(flow_history[-n:, 6])
+    func_dict['min_totalRes'] = np.min(flow_history[-n:, -1])
     func_dict['min_relative_ResRho'] = np.min(flow_history[-n:, 3]) / np.min(flow_history[0, 3])
     func_dict['min_relative_totalRes'] = np.min(flow_history[-n:, -1]) / np.min(flow_history[0, -1])
         
