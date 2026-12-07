@@ -21,13 +21,14 @@ def cal_loss(vae_model, errors: list, fldata: MCFlowDataset, origingeom, device,
         real_field = sample_data['flowfields']
         # print(i_f in fldata.data_idx)
 
-        if ref > -1:
-            auxs   = torch.from_numpy(sample_data['condis']).float().to(device)
-            output = vae_model(inputs[:, input_channels[0]: input_channels[1]], code=auxs)[0].cpu().detach().numpy()
-            if ref > 0:
-                output[ref_channels[0]: ref_channels[1]] += inputs[:, recon_channels[0]: recon_channels[1]].cpu().detach().numpy()
-        else:
-            output = vae_model(inputs).cpu().detach().numpy()
+        auxs = torch.from_numpy(sample_data['condis']).float().to(device)
+        with torch.no_grad():
+            if ref > -1:
+                output = vae_model(inputs[:, input_channels[0]: input_channels[1]], code=auxs)[0].cpu().detach().numpy()
+                if ref > 0:
+                    output[:, ref_channels[0]: ref_channels[1]] += inputs[:, recon_channels[0]: recon_channels[1]].cpu().detach().numpy()
+            else:
+                output = vae_model(inputs).cpu().detach().numpy()
         # print(output.shape, bias.shape)
         if isinstance(bias, torch.Tensor):
             output = output + bias.cpu().detach().numpy()
@@ -76,7 +77,7 @@ if __name__ == '__main__':
                                 aux_channel_take=[2,3], data_base=folder, marker_idx=2)
     else:
         fldata = MCFlowDataset([f'{dataset_prefix}index', f'{dataset_prefix}2ngeom', f'{dataset_prefix}index'], is_ref=False, d_c=2, 
-                                split_paras={'indexFileName': 'training_samples_index.txt'}, 
+                                split_paras={'indexFileName': folder + 'training_samples_index.txt'}, 
                                 aux_channel_take=[2,3], output_channel_take=[-3, -2, -1],data_base=folder, marker_idx=2)
     
     origingeom = np.load(os.path.join(folder, f'{dataset_prefix}origingeom.npy'))
